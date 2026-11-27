@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bookmark.mapper.UserMapper">
+
+    <resultMap id="UserResultMap" type="com.bookmark.entity.User">
+        <id property="id" column="id"/>
+        <result property="email" column="email"/>
+        <result property="password" column="password"/>
+        <result property="nickname" column="nickname"/>
+        <result property="avatar" column="avatar"/>
+        <result property="status" column="status"/>
+        <result property="emailVerified" column="email_verified"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="deleted" column="deleted"/>
+    </resultMap>
+
+    <sql id="BaseColumns">
+        id, email, password, nickname, avatar, status, email_verified, create_time, update_time, deleted
+    </sql>
+
+    <select id="findById" resultMap="UserResultMap">
+        SELECT <include refid="BaseColumns"/>
+        FROM sys_user
+        WHERE id = #{id} AND deleted = 0
+    </select>
+
+    <select id="findByEmail" resultMap="UserResultMap">
+        SELECT <include refid="BaseColumns"/>
+        FROM sys_user
+        WHERE email = #{email} AND deleted = 0
+    </select>
+
+    <select id="countByEmail" resultType="int">
+        SELECT COUNT(1)
+        FROM sys_user
+        WHERE email = #{email} AND deleted = 0
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sys_user (email, password, nickname, avatar, status, email_verified, create_time, update_time, deleted)
+        VALUES (#{email}, #{password}, #{nickname}, #{avatar}, #{status}, #{emailVerified}, NOW(), NOW(), 0)
+    </insert>
+
+    <update id="updateProfile">
+        UPDATE sys_user
+        <set>
+            <if test="nickname != null">nickname = #{nickname},</if>
+            <if test="avatar != null">avatar = #{avatar},</if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{id} AND deleted = 0
+    </update>
+
+    <update id="updatePassword">
+        UPDATE sys_user
+        SET password = #{password}, update_time = NOW()
+        WHERE id = #{id} AND deleted = 0
+    </update>
+</mapper>

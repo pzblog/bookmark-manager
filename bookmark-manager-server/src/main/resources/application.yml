@@ -1,0 +1,62 @@
+# 公共配置（不含真实账号密码）
+# 本地开发请激活 dev：mvn spring-boot:run -Dspring-boot.run.profiles=dev
+# 生产请激活 prod，并通过环境变量注入敏感信息
+
+server:
+  servlet:
+    context-path: /
+
+spring:
+  application:
+    name: bookmark-manager-server
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+  mail:
+    host: ${MAIL_HOST:}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+mybatis:
+  mapper-locations: classpath:mapper/*.xml
+  type-aliases-package: com.bookmark.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    default-fetch-size: 100
+    default-statement-timeout: 30
+
+pagehelper:
+  helper-dialect: mysql
+  reasonable: true
+  support-methods-arguments: true
+
+bookmark:
+  jwt:
+    secret: ${JWT_SECRET:bookmark-manager-dev-secret-key-change-me-32bytes-min}
+    expiration-ms: 86400000
+  cors:
+    # 5173=Vite 开发；19500=Docker 前端默认 WEB_PORT；生产请用环境变量覆盖
+    allowed-origins: ${CORS_ORIGINS:}
+  favicon:
+    # 单次连接/读取超时；整次解析另有 total-timeout-ms 总上限，超时回默认图标
+    connect-timeout-ms: 2000
+    read-timeout-ms: 2000
+    total-timeout-ms: 4000
+    max-redirects: 2
+    max-response-bytes: 1048576
+  mail:
+    enabled: ${MAIL_ENABLED:false}
+    from: ${MAIL_FROM:}
+
+# 日志输出与滚动策略见 logback-spring.xml；路径可通过 LOGGING_FILE_PATH 覆盖
+logging:
+  file:
+    path: ${LOGGING_FILE_PATH:logs}

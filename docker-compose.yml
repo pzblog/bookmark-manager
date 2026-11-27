@@ -1,0 +1,31 @@
+services:
+  backend:
+    build:
+      context: ./bookmark-manager-server
+    container_name: bookmark-manager-backend
+    restart: unless-stopped
+    # 与宿主机共享网络，可直接用 127.0.0.1 访问本机/可达的 MySQL（非 bridge）
+    network_mode: host
+    env_file:
+      - .env
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
+      SERVER_PORT: ${SERVER_PORT}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://127.0.0.1:19500,http://localhost:19500}
+      LOGGING_FILE_PATH: /app/logs
+    volumes:
+      - ./logs/backend:/app/logs
+
+  web:
+    build:
+      context: ./bookmark-manager-web
+    container_name: bookmark-manager-web
+    restart: unless-stopped
+    network_mode: host
+    env_file:
+      - .env
+    environment:
+      WEB_PORT: ${WEB_PORT}
+      SERVER_PORT: ${SERVER_PORT}
+    depends_on:
+      - backend

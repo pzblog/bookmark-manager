@@ -1,0 +1,216 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bookmark.mapper.WebsiteMapper">
+
+    <resultMap id="WebsiteResultMap" type="com.bookmark.entity.BookmarkWebsite">
+        <id property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="categoryId" column="category_id"/>
+        <result property="websiteName" column="website_name"/>
+        <result property="websiteUrl" column="website_url"/>
+        <result property="websiteDomain" column="website_domain"/>
+        <result property="faviconUrl" column="favicon_url"/>
+        <result property="description" column="description"/>
+        <result property="isPinned" column="is_pinned"/>
+        <result property="sortOrder" column="sort_order"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="deleted" column="deleted"/>
+    </resultMap>
+
+    <sql id="BaseColumns">
+        id, user_id, category_id, website_name, website_url, website_domain, favicon_url,
+        description, is_pinned, sort_order, create_time, update_time, deleted
+    </sql>
+
+    <select id="findByIdAndUserId" resultMap="WebsiteResultMap">
+        SELECT <include refid="BaseColumns"/>
+        FROM bookmark_website
+        WHERE id = #{id} AND user_id = #{userId} AND deleted = 0
+    </select>
+
+    <select id="findByUserId" resultMap="WebsiteResultMap">
+        SELECT <include refid="BaseColumns"/>
+        FROM bookmark_website
+        WHERE user_id = #{userId} AND deleted = 0
+        <if test="categoryId != null">
+            AND category_id = #{categoryId}
+        </if>
+        <if test="uncategorized != null and uncategorized">
+            AND category_id IS NULL
+        </if>
+        <if test="keyword != null and keyword != ''">
+            AND (
+                website_name LIKE CONCAT('%', #{keyword}, '%')
+                OR website_domain LIKE CONCAT('%', #{keyword}, '%')
+            )
+        </if>
+        ORDER BY is_pinned DESC, sort_order ASC, id DESC
+    </select>
+
+    <select id="findMaxSortOrder" resultType="java.lang.Integer">
+        SELECT MAX(sort_order)
+        FROM bookmark_website
+        WHERE user_id = #{userId} AND deleted = 0
+    </select>
+
+    <select id="countByUserId" resultType="long">
+        SELECT COUNT(1)
+        FROM bookmark_website
+        WHERE user_id = #{userId} AND deleted = 0
+    </select>
+
+    <select id="findLatestUpdateTime" resultType="java.util.Date">
+        SELECT MAX(update_time)
+        FROM bookmark_website
+        WHERE user_id = #{userId} AND deleted = 0
+    </select>
+
+    <select id="countByUserIdAndUrl" resultType="int">
+        SELECT COUNT(1)
+        FROM bookmark_website
+        WHERE user_id = #{userId}
+          AND website_url = #{websiteUrl}
+          AND deleted = 0
+        <if test="excludeId != null">
+            AND id != #{excludeId}
+        </if>
+    </select>
+
+    <select id="findExistingUrls" resultType="string">
+        SELECT website_url
+        FROM bookmark_website
+        WHERE user_id = #{userId}
+          AND deleted = 0
+        <choose>
+            <when test="urls != null and urls.size() &gt; 0">
+                AND website_url IN
+                <foreach collection="urls" item="url" open="(" separator="," close=")">
+                    #{url}
+                </foreach>
+            </when>
+            <otherwise>
+                AND 1 = 0
+            </otherwise>
+        </choose>
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO bookmark_website
+        (user_id, category_id, website_name, website_url, website_domain, favicon_url,
+         description, is_pinned, sort_order, create_time, update_time, deleted)
+        VALUES
+        (#{userId}, #{categoryId}, #{websiteName}, #{websiteUrl}, #{websiteDomain}, #{faviconUrl},
+         #{description}, #{isPinned}, #{sortOrder}, NOW(), NOW(), 0)
+    </insert>
+
+    <insert id="batchInsert">
+        INSERT INTO bookmark_website
+        (user_id, category_id, website_name, website_url, website_domain, favicon_url,
+         description, is_pinned, sort_order, create_time, update_time, deleted)
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.userId}, #{item.categoryId}, #{item.websiteName}, #{item.websiteUrl}, #{item.websiteDomain},
+             #{item.faviconUrl}, #{item.description}, #{item.isPinned}, #{item.sortOrder}, NOW(), NOW(), 0)
+        </foreach>
+    </insert>
+
+    <update id="update">
+        UPDATE bookmark_website
+        <set>
+            <if test="categoryId != null">category_id = #{categoryId},</if>
+            <if test="clearCategory != null and clearCategory">category_id = NULL,</if>
+            <if test="websiteName != null">website_name = #{websiteName},</if>
+            <if test="websiteUrl != null">website_url = #{websiteUrl},</if>
+            <if test="websiteDomain != null">website_domain = #{websiteDomain},</if>
+            <if test="faviconUrl != null">favicon_url = #{faviconUrl},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="isPinned != null">is_pinned = #{isPinned},</if>
+            <if test="sortOrder != null">sort_order = #{sortOrder},</if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{id} AND user_id = #{userId} AND deleted = 0
+    </update>
+
+    <update id="logicalDelete">
+        UPDATE bookmark_website
+        SET deleted = 1, update_time = NOW()
+        WHERE id = #{id} AND user_id = #{userId} AND deleted = 0
+    </update>
+
+    <delete id="physicalDelete">
+        DELETE FROM bookmark_website
+        WHERE id = #{id} AND user_id = #{userId}
+    </delete>
+
+    <select id="countByUserIdAndCategoryId" resultType="int">
+        SELECT COUNT(1)
+        FROM bookmark_website
+        WHERE user_id = #{userId}
+          AND category_id = #{categoryId}
+          AND deleted = 0
+    </select>
+
+    <select id="countByUserIdAndCategoryIds" resultType="int">
+        SELECT COUNT(1)
+        FROM bookmark_website
+        WHERE user_id = #{userId}
+          AND deleted = 0
+          AND category_id IN
+        <foreach collection="categoryIds" item="categoryId" open="(" separator="," close=")">
+            #{categoryId}
+        </foreach>
+    </select>
+
+    <select id="findStatsByUserId" resultType="map">
+        SELECT COUNT(1) AS totalCount, MAX(update_time) AS lastUpdatedAt
+        FROM bookmark_website
+        WHERE user_id = #{userId} AND deleted = 0
+    </select>
+
+    <update id="updatePin">
+        UPDATE bookmark_website
+        SET is_pinned = #{isPinned}, update_time = NOW()
+        WHERE id = #{id} AND user_id = #{userId} AND deleted = 0
+    </update>
+
+    <update id="updateSortOrder">
+        UPDATE bookmark_website
+        SET sort_order = #{sortOrder}, update_time = NOW()
+        WHERE id = #{id} AND user_id = #{userId} AND deleted = 0
+    </update>
+
+    <select id="countByUserIdAndIds" resultType="int">
+        SELECT COUNT(1)
+        FROM bookmark_website
+        WHERE user_id = #{userId}
+          AND deleted = 0
+          AND id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+    <update id="batchUpdateSortOrder">
+        UPDATE bookmark_website
+        SET sort_order = CASE id
+            <foreach collection="items" item="item">
+                WHEN #{item.id} THEN #{item.sortOrder}
+            </foreach>
+        END,
+        update_time = NOW()
+        WHERE user_id = #{userId}
+          AND deleted = 0
+          AND id IN
+        <foreach collection="items" item="item" open="(" separator="," close=")">
+            #{item.id}
+        </foreach>
+    </update>
+
+    <update id="clearCategoryId">
+        UPDATE bookmark_website
+        SET category_id = NULL, update_time = NOW()
+        WHERE user_id = #{userId} AND category_id = #{categoryId} AND deleted = 0
+    </update>
+</mapper>

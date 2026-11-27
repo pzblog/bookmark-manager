@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bookmark.mapper.IconCacheMapper">
+
+    <resultMap id="IconCacheResultMap" type="com.bookmark.entity.BookmarkIconCache">
+        <id property="id" column="id"/>
+        <result property="websiteDomain" column="website_domain"/>
+        <result property="faviconUrl" column="favicon_url"/>
+        <result property="fetchStatus" column="fetch_status"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <select id="findByDomain" resultMap="IconCacheResultMap">
+        SELECT id, website_domain, favicon_url, fetch_status, update_time
+        FROM bookmark_icon_cache
+        WHERE website_domain = #{websiteDomain}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO bookmark_icon_cache (website_domain, favicon_url, fetch_status, update_time)
+        VALUES (#{websiteDomain}, #{faviconUrl}, #{fetchStatus}, NOW())
+    </insert>
+
+    <update id="update">
+        UPDATE bookmark_icon_cache
+        SET favicon_url = #{faviconUrl},
+            fetch_status = #{fetchStatus},
+            update_time = NOW()
+        WHERE id = #{id}
+    </update>
+</mapper>

@@ -1,0 +1,58 @@
+@use './variables.scss';
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  font-family: var(--bm-font);
+  color: var(--bm-text);
+  background: var(--bm-bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+.el-button--primary {
+  --el-button-bg-color: var(--bm-primary);
+  --el-button-border-color: var(--bm-primary);
+  --el-button-hover-bg-color: var(--bm-primary-hover);
+  --el-button-hover-border-color: var(--bm-primary-hover);
+  --el-button-active-bg-color: var(--bm-primary-hover);
+  --el-button-active-border-color: var(--bm-primary-hover);
+}
+
+.el-button--danger {
+  --el-button-bg-color: var(--bm-danger);
+  --el-button-border-color: var(--bm-danger);
+}
+
+.el-input__wrapper.is-focus,
+.el-select__wrapper.is-focused,
+.el-textarea__inner:focus {
+  box-shadow: 0 0 0 1px var(--bm-primary) inset !important;
+}
+
+.el-dialog {
+  border-radius: var(--bm-radius-lg) !important;
+}
+
+.el-message-box {
+  border-radius: var(--bm-radius-lg) !important;
+}
